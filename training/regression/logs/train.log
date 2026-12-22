@@ -1,0 +1,15 @@
+19:24:32  Device: cuda
+19:24:32  Loading training split...
+19:24:32    Train: 2830   Val: 314   (test held out: never touched)
+19:24:32    Parameters: 25,859   Hidden: [128, 128, 64]
+19:24:33  
+Training  epochs=500  patience=50
+19:24:33    Epoch    1  val_RMSE=92.26 cm  best=92.26 cm  patience=0/50
+19:24:35    Epoch   50  val_RMSE=4.56 cm  best=4.32 cm  patience=12/50
+19:24:38    Epoch  100  val_RMSE=5.05 cm  best=4.03 cm  patience=1/50
+19:24:40    Epoch  150  val_RMSE=4.46 cm  best=3.99 cm  patience=36/50
+19:24:41  
+Early stopping at epoch 164.
+19:24:41  
+Done in 8s.  Best val RMSE = 3.99 cm
+19:24:41  Checkpoint → /home/baraa-lazkani/ros2_ws/training/regression/checkpoints/best.pt

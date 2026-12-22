@@ -1,0 +1,24 @@
+# localization/config.yaml — Triangulation benchmark configuration
+
+paths:
+  data_dir:             ~/ros2_ws/data/triangulation
+  projection_matrices:  ~/ros2_ws/install/camera_system/share/camera_system/config/projection_matrices.yaml
+  checkpoint:           ~/ros2_ws/training/robot_detection/checkpoints/best.pt
+  training_cfg:         ~/ros2_ws/training/robot_detection/config.yaml
+  runs_dir:             ~/ros2_ws/localization/runs
+
+robot:
+  base_link_z: 0.15      # known floor height (m) — used as Z prior
+
+cameras: [cam1, cam2, cam3]
+
+dataset:
+  test_fraction:  0.2    # 1000 / 5000 samples used for evaluation
+  seed:           42
+
+benchmark:
+  noise_sigma_px:     [1.0, 2.0, 3.0, 5.0]  # noise levels to sweep
+  temporal_sigma_px:  3.0    # σ matching CNN's measured centroid error
+  temporal_trials:    1000   # MC trials per position for stability metric
+  inference_warmup:   50     # throwaway calls before timing
+  inference_repeats:  1000   # calls used for timing average

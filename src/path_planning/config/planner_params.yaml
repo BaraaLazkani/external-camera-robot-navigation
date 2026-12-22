@@ -1,0 +1,36 @@
+planner_node:
+  ros__parameters:
+
+    # ── Fixed navigation goal (world frame, metres) ───────────────────
+    goal_x:  2.5
+    goal_y:  2.5
+
+    # ── Active planner ────────────────────────────────────────────────
+    # Options: astar  dijkstra  rrt  rrt_star  potential_field  dstar_lite
+    planner: astar
+
+    # ── Path smoothing pipeline parameters ───────────────────────────
+    smooth:
+      los_samples:      25      # samples for LOS collision check
+      w_data:           0.30    # gradient smoother: data fidelity weight
+      w_smooth:         0.50    # gradient smoother: curvature weight
+      smooth_iter:      500     # gradient smoother: max iterations
+      resample_spacing: 0.10   # B-spline output spacing [m]
+      min_turning_radius: 0.24  # Ackermann min radius for curvature check [m] (L/tan(0.87))
+
+    # ── RRT / RRT* tuning ────────────────────────────────────────────
+    rrt:
+      max_iter:    5000
+      step:        0.30
+      goal_bias:   0.10
+      goal_tol:    0.20
+      rewire_radius: 0.80      # RRT* only
+
+    # ── Potential field tuning ────────────────────────────────────────
+    potential_field:
+      max_iter:    3000
+      step:        0.05
+      goal_tol:    0.15
+      k_att:       1.0
+      k_rep:       0.5
+      rep_radius:  0.60

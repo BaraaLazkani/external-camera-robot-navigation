@@ -1,0 +1,7 @@
+planner,cte_pp_cm,cte_stanley_cm,delta_cm,delta_pct,winner,n_common_scenarios,comparison_basis
+Theta* A*,10.8333,4.8500,5.9833,55.2308,Stanley,3,paired
+Dijkstra,6.7333,5.9600,0.7733,11.4851,Stanley,3,paired
+RRT,16.6500,29.3200,-12.6700,-76.0961,Pure Pursuit,0,unpaired
+RRT*,8.9800,5.6667,3.3133,36.8968,Stanley,3,paired
+Pot. Field,8.0033,6.7433,1.2600,15.7434,Stanley,3,paired
+D* Lite,7.3033,4.5467,2.7567,37.7453,Stanley,3,paired

@@ -1,0 +1,3 @@
+controller,n_trials,n_success,success_rate,mean_cte_cm,median_cte_cm,max_cte_cm,rms_cte_cm,cte_std_cm,mean_time_s,path_ratio,steer_rate_rad_s,min_clr_cm,mean_clr_cm,avg_speed_mps,spl
+Pure Pursuit,18,16,0.8889,8.8881,8.2950,38.6300,10.3800,3.4229,7.0250,1.3740,0.6415,-4.7000,2.8563,0.5094,0.6483
+Stanley,18,17,0.9444,8.3494,5.4300,98.9200,10.0818,10.6874,7.3706,1.4588,0.7072,-8.5000,-2.8647,0.5042,0.6569

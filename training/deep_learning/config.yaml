@@ -1,0 +1,33 @@
+model:
+  channels: [8, 16, 32, 48]
+  input_width:  160
+  input_height: 120
+
+loss:
+  w_3d:       1.0    # weight on 3D MSE (metres²)
+  w_hmap:     2.0    # weight on heatmap MSE
+  w_coord:    0.5    # weight on per-camera coordinate SmoothL1
+  hmap_sigma: 1.5    # Gaussian sigma in heatmap pixels (feature map 20×15)
+
+training:
+  seed: 42
+  epochs: 300
+  batch_size: 32
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  val_fraction: 0.1
+  patience: 40
+  num_workers: 4
+  brightness: 0.3
+  contrast: 0.3
+
+# Must match localization/config.yaml exactly
+dataset:
+  data_dir:      ~/ros2_ws/data/triangulation
+  seed:          42
+  test_fraction: 0.2
+
+paths:
+  checkpoint_dir:      ~/ros2_ws/training/deep_learning/checkpoints
+  log_dir:             ~/ros2_ws/training/deep_learning/logs
+  projection_matrices: ~/ros2_ws/install/camera_system/share/camera_system/config/projection_matrices.yaml

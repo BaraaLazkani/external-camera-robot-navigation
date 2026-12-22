@@ -1,0 +1,28 @@
+controller_node:
+  ros__parameters:
+
+    # ── Active controller ─────────────────────────────────────────────
+    # Options: pure_pursuit  stanley
+    controller: pure_pursuit
+
+    # ── Shared robot parameters ───────────────────────────────────────
+    wheelbase:   0.30    # L [m]
+    max_steer:   0.87    # max |δ| [rad]  (~50°)
+    speed:       0.60    # cruise speed [m/s]
+    goal_tol:    0.25    # goal reached distance [m]
+
+    # ── Pure Pursuit ──────────────────────────────────────────────────
+    pure_pursuit:
+      lookahead: 0.35    # L_d [m] — reduced from 0.60 for sharper steering response
+      min_speed: 0.05
+      curvature_slowdown: true
+
+    # ── Stanley ───────────────────────────────────────────────────────
+    stanley:
+      gain: 2.5          # cross-track gain k — increased from 1.5 for more aggressive correction
+      eps:  0.10         # velocity softening [m/s]
+      curvature_slowdown: true
+
+    # ── Control rate ─────────────────────────────────────────────────
+    # Must be > 2 Hz (watchdog zeroes cmd after 0.5 s of silence)
+    control_hz: 20

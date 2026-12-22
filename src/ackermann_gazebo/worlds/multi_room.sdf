@@ -1,0 +1,306 @@
+<?xml version="1.0" ?>
+<sdf version="1.10">
+  <world name="multi_room">
+
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system"      name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system"      name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system"
+            name="gz::sim::systems::Imu"/>
+
+    <light name="sun" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <!-- =================== FLOOR ======================== -->
+    <model name="floor">
+      <static>true</static>
+      <link name="link">
+        <collision name="col">
+          <geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry>
+        </collision>
+        <visual name="vis">
+          <geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!--
+      Layout (top view, Y up):
+      Robot starts at corridor (x=0, y=0)
+      Corridor:   x=[-0.6, 0.6],  y=[-3, 3] (1.2m wide, 6m long)
+      Room A (kitchen):  x=[0.6, 4.6],  y=[1, 5]    (4m x 4m)
+      Room B (office):   x=[0.6, 3.6],  y=[-5, -1]  (3m x 4m)
+      Room C (storage):  x=[-3.6, -0.6], y=[1, 4]   (3m x 3m)
+      Doorways: 1.0m wide gaps in walls
+    -->
+
+    <!-- ========== CORRIDOR WALLS ======================== -->
+    <!-- Corridor east wall (with doorway to Room A: y=[1.5, 2.5] and Room B: y=[-2.5,-1.5]) -->
+    <model name="corridor_east_wall_1">
+      <static>true</static>
+      <pose>0.65 2.5 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.1 1.0 3.0</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>0.1 1.0 3.0</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="corridor_east_wall_2">
+      <static>true</static>
+      <pose>0.65 -0.25 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.1 2.5 3.0</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>0.1 2.5 3.0</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="corridor_east_wall_3">
+      <static>true</static>
+      <pose>0.65 -3.0 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.1 1.0 3.0</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>0.1 1.0 3.0</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material>
+        </Visual>
+      </link>
+    </model>
+
+    <!-- Corridor west wall (with doorway to Room C: y=[1.5, 2.5]) -->
+    <model name="corridor_west_wall_1">
+      <static>true</static>
+      <pose>-0.65 2.5 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.1 1.0 3.0</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>0.1 1.0 3.0</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="corridor_west_wall_2">
+      <static>true</static>
+      <pose>-0.65 -0.5 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.1 5.0 3.0</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>0.1 5.0 3.0</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Corridor north and south caps -->
+    <model name="corridor_north_wall">
+      <static>true</static>
+      <pose>0 3.05 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>1.3 0.1 3.0</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>1.3 0.1 3.0</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="corridor_south_wall">
+      <static>true</static>
+      <pose>0 -3.55 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>1.3 0.1 3.0</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>1.3 0.1 3.0</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ========== ROOM A: KITCHEN (4m x 4m, east side) ======== -->
+    <!-- Floor (distinctive warm color) -->
+    <model name="kitchen_floor">
+      <static>true</static>
+      <pose>2.6 3.0 0.001 0 0 0</pose>
+      <link name="link">
+        <visual name="vis">
+          <geometry><box><size>4.0 4.0 0.001</size></box></geometry>
+          <material><ambient>0.8 0.7 0.5 1</ambient><diffuse>0.8 0.7 0.5 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <!-- Outer walls -->
+    <model name="kitchen_north"><static>true</static><pose>2.6 5.05 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>4.1 0.1 3.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>4.1 0.1 3.0</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link></model>
+    <model name="kitchen_east"><static>true</static><pose>4.65 3.0 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.1 4.0 3.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.1 4.0 3.0</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link></model>
+    <model name="kitchen_south"><static>true</static><pose>2.6 1.05 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>4.1 0.1 3.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>4.1 0.1 3.0</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link></model>
+
+    <!-- Table in kitchen -->
+    <model name="kitchen_table">
+      <static>true</static>
+      <pose>3.5 3.5 0.4 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.8 0.5 0.8</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>0.8 0.5 0.8</size></box></geometry>
+          <material><ambient>0.6 0.4 0.2 1</ambient><diffuse>0.6 0.4 0.2 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Red bottle on table (navigation target) -->
+    <model name="red_bottle">
+      <static>true</static>
+      <pose>3.5 3.5 0.88 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><cylinder><radius>0.03</radius><length>0.16</length></cylinder></geometry></collision>
+        <visual name="vis">
+          <geometry><cylinder><radius>0.03</radius><length>0.16</length></geometry>
+          <material><ambient>0.9 0.1 0.1 1</ambient><diffuse>0.9 0.1 0.1 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ========== ROOM B: OFFICE (3m x 4m, east-south side) === -->
+    <model name="office_floor">
+      <static>true</static>
+      <pose>2.1 -3.0 0.001 0 0 0</pose>
+      <link name="link">
+        <visual name="vis">
+          <geometry><box><size>3.0 4.0 0.001</size></box></geometry>
+          <material><ambient>0.5 0.6 0.7 1</ambient><diffuse>0.5 0.6 0.7 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="office_south"><static>true</static><pose>2.1 -5.05 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>3.1 0.1 3.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>3.1 0.1 3.0</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link></model>
+    <model name="office_east"><static>true</static><pose>3.65 -3.0 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.1 4.0 3.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.1 4.0 3.0</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link></model>
+    <model name="office_north"><static>true</static><pose>2.1 -1.05 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>3.1 0.1 3.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>3.1 0.1 3.0</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link></model>
+
+    <!-- Desk in office -->
+    <model name="office_desk">
+      <static>true</static>
+      <pose>3.0 -3.0 0.375 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>1.0 0.6 0.75</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>1.0 0.6 0.75</size></box></geometry>
+          <material><ambient>0.7 0.7 0.5 1</ambient><diffuse>0.7 0.7 0.5 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Blue box on office floor (navigation target) -->
+    <model name="blue_box">
+      <static>true</static>
+      <pose>1.5 -4.0 0.075 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.15 0.15 0.15</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>0.15 0.15 0.15</size></box></geometry>
+          <material><ambient>0.1 0.2 0.9 1</ambient><diffuse>0.1 0.2 0.9 1</diffuse></material>
+        </Visual>
+      </link>
+    </model>
+
+    <!-- ========== ROOM C: STORAGE (3m x 3m, west side) ========= -->
+    <model name="storage_floor">
+      <static>true</static>
+      <pose>-2.1 2.5 0.001 0 0 0</pose>
+      <link name="link">
+        <visual name="vis">
+          <geometry><box><size>3.0 3.0 0.001</size></box></geometry>
+          <material><ambient>0.6 0.5 0.4 1</ambient><diffuse>0.6 0.5 0.4 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="storage_north"><static>true</static><pose>-2.1 4.05 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>3.1 0.1 3.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>3.1 0.1 3.0</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link></model>
+    <model name="storage_west"><static>true</static><pose>-3.65 2.5 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.1 3.0 3.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.1 3.0 3.0</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link></model>
+    <model name="storage_south"><static>true</static><pose>-2.1 1.05 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>3.1 0.1 3.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>3.1 0.1 3.0</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link></model>
+
+    <!-- Shelving in storage -->
+    <model name="shelving">
+      <static>true</static>
+      <pose>-3.2 2.5 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.3 2.0 1.5</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>0.3 2.0 1.5</size></box></geometry>
+          <material><ambient>0.5 0.4 0.3 1</ambient><diffuse>0.5 0.4 0.3 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Yellow object in storage (navigation target) -->
+    <model name="yellow_object">
+      <static>true</static>
+      <pose>-2.5 3.5 0.075 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.1 0.1 0.15</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>0.1 0.1 0.15</size></box></geometry>
+          <material><ambient>0.9 0.8 0.1 1</ambient><diffuse>0.9 0.8 0.1 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+  </world>
+</sdf>

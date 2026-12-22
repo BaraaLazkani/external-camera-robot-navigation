@@ -1,0 +1,599 @@
+<?xml version="1.0"?>
+<sdf version="1.10">
+  <world name="narrow_maze">
+
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+
+    <light name="sun" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <!-- Floor -->
+    <model name="floor">
+      <static>true</static>
+      <link name="link">
+        <collision name="col"><geometry><plane><normal>0 0 1</normal><size>20 16</size></plane></geometry></collision>
+        <visual name="vis">
+          <geometry><plane><normal>0 0 1</normal><size>20 16</size></plane></geometry>
+          <material><ambient>0.8 0.8 0.8 1</ambient><diffuse>0.8 0.8 0.8 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!--
+      MAZE LAYOUT (top view):
+      Corridors 1.2m wide, walls 0.2m thick, 0.35m high.
+      Junction nodes: n0=(0,0) n1=(6,0) n2=(12,0) n3=(0,4) n4=(6,4) n5=(12,4) n6=(0,8) n7=(6,8)
+      Dead ends: de1=(12,6) de2=(3,-3) de3=(9,8) de4=(-2,4)
+      Robot starts at (0,0). Target starts at (2,0).
+
+      Wall segment convention:
+        - Horizontal wall: box <size>LENGTH 0.2 1.0</size>
+        - Vertical wall:   box <size>0.2 LENGTH 1.0</size>
+        - Wall model pose z=0.175 (half of 0.35m height)
+        - Corridor half-width = 0.60m; wall center offset from corridor CL = 0.60+0.10 = 0.70m
+        - Junction gap = 1.2m (wall ends at junction_coord - 0.60, starts at junction_coord + 0.60)
+        - Segment length between junctions J1 and J2: (J2-J1) - 1.2
+    -->
+
+    <!-- ===== OUTER BOUNDARY WALLS ===== -->
+    <!--
+      outer_south: south face of row y=0 corridor = y = 0 - 0.70 = -0.70
+        But de2 spur descends to y=-3, so the true south boundary is y = -3 - 0.70 = -3.70.
+        outer_south closes the bottom of the de2 spur from x = 3 - 0.70 = 2.30 to x = 3 + 0.70 = 3.70.
+        However the outer_south in the original is a long wall at y=-3.55 spanning the full x extent.
+        Re-interpretation: outer_south is the bottom boundary of the entire maze at y = -3.70,
+        spanning from outer_west (x=-0.70) to outer_east (x=12.70).
+        Length = 12.70 - (-0.70) = 13.40; center x = (-0.70 + 12.70)/2 = 6.0
+    -->
+    <model name="outer_south">
+      <static>true</static><pose>6.0 -3.70 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>13.40 0.2 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>13.40 0.2 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!--
+      outer_west: left wall of col x=0 corridor = x = 0 - 0.70 = -0.70
+        Spans from outer_south y=-3.70 to outer_north y=8.70.
+        Center y = (-3.70 + 8.70)/2 = 2.50; length = 8.70 - (-3.70) = 12.40
+    -->
+    <model name="outer_west">
+      <static>true</static><pose>-0.70 2.50 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.2 12.40 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.2 12.40 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!--
+      outer_north_left: top face of row y=8 corridor = y = 8 + 0.70 = 8.70
+        Row y=8 spans from col x=0 to col x=6 (left segment).
+        Spans from x = 0 - 0.70 = -0.70 to x = 6 + 0.60 = 6.60 (gap for n7 junction).
+        Wait — n7 is at (6,8) and the row y=8 goes east as de3 spur.
+        outer_north_left spans from outer_west (x=-0.70) to the n7/de3 junction gap start.
+        Gap at n7 starts at x = 6 - 0.60 = 5.40.
+        So spans x=-0.70 to x=5.40; center x=(-0.70+5.40)/2=2.35; length=5.40-(-0.70)=6.10
+    -->
+    <model name="outer_north_left">
+      <static>true</static><pose>2.35 8.70 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>6.10 0.2 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>6.10 0.2 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- East outer wall (right of col x=12 corridor) -->
+    <!--
+      outer_east: right wall of col x=12 = x = 12 + 0.70 = 12.70
+        De1 spur rises from n5=(12,4) to y=6. Gap at n5: y=4-0.60=3.40 to y=4+0.60=4.60.
+        outer_east lower segment: from y = outer_south(-3.70) to y = de1_bottom_gap(3.40)
+        But the original has outer_east as ONE piece from y=-0.35-something to 6.45-something
+        covering the section below de1.
+        Original: outer_east at x=12.45, center y=3.0, length 7.1 => from y=-0.55 to y=6.55.
+        This is from (row y=0 south face at y=-0.35) to (de1 top at y=6.45). So it is the east
+        boundary of col x=12 corridor (no spur to the east, it IS the east boundary).
+        New: x=12.70, from y = 0-0.70=-0.70 to y = 6+0.70=6.70 (de1 top cap edge).
+        Center y=(-0.70+6.70)/2=3.0; length=6.70-(-0.70)=7.40
+    -->
+    <model name="outer_east">
+      <static>true</static><pose>12.70 3.0 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.2 7.40 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.2 7.40 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- Top cap of de1 dead-end spur (north end of spur at y=6) -->
+    <!--
+      de1_cap: horizontal cap at y = 6 + 0.70 = 6.70, spanning corridor width 1.2m
+        From x = 12 - 0.70 = 11.30 to x = 12 + 0.70 = 12.70; center x=12.0; length=1.40
+        (outer_east wall is at x=12.70 so this cap connects to it)
+    -->
+    <model name="de1_cap">
+      <static>true</static><pose>12.0 6.70 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>1.40 0.2 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>1.40 0.2 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- East wall continuation from de1 top to maze top (right side of col x=12 above de1) -->
+    <!--
+      outer_east_top: x=12.70, from de1 cap top (y=6.70) to outer_north (y=8.70).
+        Center y=(6.70+8.70)/2=7.70; length=8.70-6.70=2.00
+    -->
+    <model name="outer_east_top">
+      <static>true</static><pose>12.70 7.70 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.2 2.00 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.2 2.00 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- North top cap (east part, right of n7 junction gap to east boundary) -->
+    <!--
+      outer_north_right: top face of de3 spur north wall = y=8.70
+        De3 spur runs east from n7(x=6,y=8) to de3(x=9,y=8).
+        Gap at n7: x=6+0.60=6.60 to ... (gap is on the south side for entering from n7 corridor).
+        North outer wall (east segment) spans from n7 gap end (x=6.60) to outer_east (x=12.70).
+        Wait — this cap is above the de3 spur and the continuation east of it.
+        De3 spur ends at x=9 with a cap at x=9.70. East of de3, from x=9.70 to outer_east x=12.70
+        there is solid wall at the top (y=8.70).
+        outer_north_right spans from x=6.60 to x=12.70; center x=(6.60+12.70)/2=9.65; length=6.10
+    -->
+    <model name="outer_north_right">
+      <static>true</static><pose>9.65 8.70 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>6.10 0.2 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>6.10 0.2 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- South cap of dead-end de2 (south spur at x=3, bottom at y=-3) -->
+    <!--
+      de2_cap: horizontal cap at y = -3 - 0.70 = -3.70, spanning corridor width 1.2m
+        From x = 3 - 0.70 = 2.30 to x = 3 + 0.70 = 3.70; center x=3.0; length=1.40
+        (outer_south wall is at y=-3.70 so this cap is coincident/touching it)
+    -->
+    <model name="de2_cap">
+      <static>true</static><pose>3.0 -3.70 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>1.40 0.2 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>1.40 0.2 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- East cap of dead-end de3 (east spur at y=8, right end at x=9) -->
+    <!--
+      de3_cap: vertical cap at x = 9 + 0.70 = 9.70, spanning corridor width 1.2m
+        From y = 8 - 0.70 = 7.30 to y = 8 + 0.70 = 8.70; center y=8.0; length=1.40
+    -->
+    <model name="de3_cap">
+      <static>true</static><pose>9.70 8.0 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.2 1.40 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.2 1.40 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- West cap of dead-end de4 (west spur at y=4, left end at x=-2) -->
+    <!--
+      de4_cap: vertical cap at x = -2 - 0.70 = -2.70, spanning corridor width 1.2m
+        From y = 4 - 0.70 = 3.30 to y = 4 + 0.70 = 4.70; center y=4.0; length=1.40
+    -->
+    <model name="de4_cap">
+      <static>true</static><pose>-2.70 4.0 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.2 1.40 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.2 1.40 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- ===== INTERNAL HORIZONTAL WALLS ===== -->
+
+    <!--
+      Top of row y=0 corridor (north face) at y = 0 + 0.70 = 0.70
+      Gaps at: n0(x=0) ±0.60, de2 spur(x=3) ±0.60, n1(x=6) ±0.60, n2(x=12) ±0.60
+      Segment 1: n0(x=0) to de2(x=3): from x=0+0.60=0.60 to x=3-0.60=2.40
+        center x=(0.60+2.40)/2=1.50; length=2.40-0.60=1.80
+    -->
+    <model name="h_wall_y070_seg1">
+      <static>true</static><pose>1.50 0.70 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>1.80 0.2 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>1.80 0.2 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!--
+      Segment 2: de2(x=3) to n1(x=6): from x=3+0.60=3.60 to x=6-0.60=5.40
+        center x=(3.60+5.40)/2=4.50; length=5.40-3.60=1.80
+    -->
+    <model name="h_wall_y070_seg2">
+      <static>true</static><pose>4.50 0.70 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>1.80 0.2 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>1.80 0.2 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!--
+      Segment 3: n1(x=6) to n2(x=12): from x=6+0.60=6.60 to x=12-0.60=11.40
+        center x=(6.60+11.40)/2=9.00; length=11.40-6.60=4.80
+    -->
+    <model name="h_wall_y070_seg3">
+      <static>true</static><pose>9.00 0.70 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>4.80 0.2 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>4.80 0.2 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!--
+      Bottom of row y=4 corridor (south face) at y = 4 - 0.70 = 3.30
+      Gaps at: n3(x=0) ±0.60, n4(x=6) ±0.60, n5(x=12) ±0.60
+      (de4 spur connects west from n3, so gap at x=0 covers that junction)
+      Segment 1: n3(x=0) to n4(x=6): from x=0+0.60=0.60 to x=6-0.60=5.40
+        center x=(0.60+5.40)/2=3.00; length=5.40-0.60=4.80
+    -->
+    <model name="h_wall_y330_seg1">
+      <static>true</static><pose>3.00 3.30 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>4.80 0.2 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>4.80 0.2 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!--
+      Segment 2: n4(x=6) to n5(x=12): from x=6+0.60=6.60 to x=12-0.60=11.40
+        center x=(6.60+11.40)/2=9.00; length=11.40-6.60=4.80
+    -->
+    <model name="h_wall_y330_seg2">
+      <static>true</static><pose>9.00 3.30 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>4.80 0.2 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>4.80 0.2 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!--
+      Top of row y=4 corridor (north face) at y = 4 + 0.70 = 4.70
+      Gaps at: n3(x=0) ±0.60 (→n6), n4(x=6) ±0.60 (→n7)
+      Segment 1: n3(x=0) to n4(x=6): from x=0+0.60=0.60 to x=6-0.60=5.40
+        center x=3.00; length=4.80
+    -->
+    <model name="h_wall_y470_seg1">
+      <static>true</static><pose>3.00 4.70 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>4.80 0.2 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>4.80 0.2 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!--
+      Segment 2: n4(x=6) to n5(x=12): from x=6+0.60=6.60 to x=12-0.60=11.40
+        center x=9.00; length=4.80
+    -->
+    <model name="h_wall_y470_seg2">
+      <static>true</static><pose>9.00 4.70 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>4.80 0.2 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>4.80 0.2 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!--
+      Bottom of row y=8 corridor (south face) at y = 8 - 0.70 = 7.30
+      Row y=8 spans col x=0 to col x=6 only (de3 spur handled separately)
+      Gaps at: n6(x=0) ±0.60, n7(x=6) ±0.60
+      Segment 1: n6(x=0) to n7(x=6): from x=0+0.60=0.60 to x=6-0.60=5.40
+        center x=3.00; length=4.80
+    -->
+    <model name="h_wall_y730_seg1">
+      <static>true</static><pose>3.00 7.30 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>4.80 0.2 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>4.80 0.2 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!--
+      de3 spur south wall: y=7.30 from n7(x=6) gap end to de3_cap (x=9.70)
+        From x=6+0.60=6.60 to x=9.70; center x=(6.60+9.70)/2=8.15; length=9.70-6.60=3.10
+    -->
+    <model name="h_wall_de3_south">
+      <static>true</static><pose>8.15 7.30 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>3.10 0.2 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>3.10 0.2 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!--
+      de3 spur north wall: y=8.70 from n7(x=6) gap end to de3_cap (x=9.70)
+        From x=6+0.60=6.60 to x=9.70; center x=8.15; length=3.10
+    -->
+    <model name="h_wall_de3_north">
+      <static>true</static><pose>8.15 8.70 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>3.10 0.2 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>3.10 0.2 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- ===== INTERNAL VERTICAL WALLS ===== -->
+
+    <!--
+      Right wall of col x=0 corridor (east face) at x = 0 + 0.70 = 0.70
+      Gaps at: n0(y=0) ±0.60, n3(y=4) ±0.60, n6(y=8) ±0.60
+      Segment 1: n0(y=0) to n3(y=4): from y=0+0.60=0.60 to y=4-0.60=3.40
+        center y=(0.60+3.40)/2=2.00; length=3.40-0.60=2.80
+    -->
+    <model name="v_wall_x070_seg1">
+      <static>true</static><pose>0.70 2.00 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.2 2.80 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.2 2.80 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!--
+      Segment 2: n3(y=4) to n6(y=8): from y=4+0.60=4.60 to y=8-0.60=7.40
+        center y=(4.60+7.40)/2=6.00; length=7.40-4.60=2.80
+    -->
+    <model name="v_wall_x070_seg2">
+      <static>true</static><pose>0.70 6.00 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.2 2.80 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.2 2.80 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!--
+      Left wall of col x=6 corridor (west face) at x = 6 - 0.70 = 5.30
+      Gaps at: n1(y=0) ±0.60, n4(y=4) ±0.60, n7(y=8) ±0.60
+      Segment 1: n1(y=0) to n4(y=4): from y=0+0.60=0.60 to y=4-0.60=3.40
+        center y=2.00; length=2.80
+    -->
+    <model name="v_wall_x530_seg1">
+      <static>true</static><pose>5.30 2.00 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.2 2.80 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.2 2.80 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!--
+      Segment 2: n4(y=4) to n7(y=8): from y=4+0.60=4.60 to y=8-0.60=7.40
+        center y=6.00; length=2.80
+    -->
+    <model name="v_wall_x530_seg2">
+      <static>true</static><pose>5.30 6.00 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.2 2.80 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.2 2.80 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!--
+      Right wall of col x=6 corridor (east face) at x = 6 + 0.70 = 6.70
+      Gaps at: n1(y=0) ±0.60, n4(y=4) ±0.60, n7(y=8) ±0.60
+      Segment 1: n1(y=0) to n4(y=4): from y=0+0.60=0.60 to y=4-0.60=3.40
+        center y=2.00; length=2.80
+    -->
+    <model name="v_wall_x670_seg1">
+      <static>true</static><pose>6.70 2.00 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.2 2.80 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.2 2.80 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!--
+      Segment 2: n4(y=4) to n7(y=8): from y=4+0.60=4.60 to y=8-0.60=7.40
+        center y=6.00; length=2.80
+    -->
+    <model name="v_wall_x670_seg2">
+      <static>true</static><pose>6.70 6.00 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.2 2.80 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.2 2.80 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!--
+      Left wall of col x=12 corridor (west face) at x = 12 - 0.70 = 11.30
+      Gaps at: n2(y=0) ±0.60, n5(y=4) ±0.60 (de1 spur goes north from n5)
+      Segment 1: n2(y=0) to n5(y=4): from y=0+0.60=0.60 to y=4-0.60=3.40
+        center y=2.00; length=2.80
+    -->
+    <model name="v_wall_x1130_seg1">
+      <static>true</static><pose>11.30 2.00 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.2 2.80 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.2 2.80 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!--
+      de1 spur: left wall from n5(y=4) gap end to de1_cap (y=6.70)
+        From y=4+0.60=4.60 to y=6.70; center y=(4.60+6.70)/2=5.65; length=6.70-4.60=2.10
+    -->
+    <model name="v_wall_x1130_de1">
+      <static>true</static><pose>11.30 5.65 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.2 2.10 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.2 2.10 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!--
+      de2 south spur: vertical walls at x=2.30 (left) and x=3.70 (right)
+        From de2_cap (y=-3.70) to row y=0 gap edge (y=0-0.60=-0.60)
+        center y=(-3.70+(-0.60))/2=-2.15; length=(-0.60)-(-3.70)=3.10
+    -->
+    <model name="v_wall_de2_left">
+      <static>true</static><pose>2.30 -2.15 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.2 3.10 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.2 3.10 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="v_wall_de2_right">
+      <static>true</static><pose>3.70 -2.15 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.2 3.10 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.2 3.10 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!--
+      de4 west spur: horizontal walls at y=3.30 (south) and y=4.70 (north)
+        From de4_cap (x=-2.70) to col x=0 gap edge (x=0-0.60=-0.60)
+        center x=(-2.70+(-0.60))/2=-1.65; length=(-0.60)-(-2.70)=2.10
+    -->
+    <model name="h_wall_de4_south">
+      <static>true</static><pose>-1.65 3.30 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>2.10 0.2 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>2.10 0.2 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="h_wall_de4_north">
+      <static>true</static><pose>-1.65 4.70 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>2.10 0.2 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>2.10 0.2 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!--
+      South wall of main corridor row y=0 (south face) at y = 0 - 0.70 = -0.70
+      Gaps at: de2 spur (x=3) ±0.60 => from x=2.30 to x=3.70
+        outer_west is at x=-0.70, outer_east is at x=12.70
+      Segment 1: outer_west(x=-0.70) to de2_left(x=2.30)
+        from x=-0.70 to x=2.30; center x=(-0.70+2.30)/2=0.80; length=2.30-(-0.70)=3.00
+      Segment 2: de2_right(x=3.70) to outer_east(x=12.70)
+        from x=3.70 to x=12.70; center x=(3.70+12.70)/2=8.20; length=12.70-3.70=9.00
+    -->
+    <model name="h_wall_yn070_seg1">
+      <static>true</static><pose>0.80 -0.70 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>3.00 0.2 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>3.00 0.2 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="h_wall_yn070_seg2">
+      <static>true</static><pose>8.20 -0.70 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>9.00 0.2 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>9.00 0.2 1.0</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+  <!-- ===== GUI PLUGINS ===== -->
+  <gui fullscreen="0">
+    <plugin filename="MinimalScene" name="3D View">
+      <gz-gui>
+        <title>3D View</title>
+        <property type="bool" key="showTitleBar">false</property>
+        <property type="string" key="state">docked</property>
+      </gz-gui>
+      <engine>ogre2</engine>
+      <scene>scene</scene>
+      <ambient_light>0.4 0.4 0.4</ambient_light>
+      <background_color>0.8 0.8 0.8</background_color>
+      <camera_pose>-6 0 6 0 0.5 0</camera_pose>
+    </plugin>
+    <plugin filename="GzSceneManager" name="Scene Manager"/>
+    <plugin filename="InteractiveViewControl" name="Interactive view control"/>
+    <plugin filename="CameraTracking" name="Camera Tracking"/>
+    <plugin filename="WorldControl" name="World control">
+      <gz-gui>
+        <title>World control</title>
+        <property type="bool" key="showTitleBar">false</property>
+        <property type="bool" key="resizable">false</property>
+      </gz-gui>
+      <play_pause>true</play_pause>
+      <step>true</step>
+      <start_paused>false</start_paused>
+    </plugin>
+    <plugin filename="WorldStats" name="World stats">
+      <gz-gui>
+        <title>World stats</title>
+        <property type="bool" key="showTitleBar">false</property>
+        <property type="bool" key="resizable">false</property>
+      </gz-gui>
+      <sim_time>true</sim_time>
+      <real_time>true</real_time>
+      <real_time_factor>true</real_time_factor>
+      <iterations>true</iterations>
+    </plugin>
+    <plugin filename="EntityTree" name="Entity tree"/>
+    <plugin filename="TransformControl" name="Transform control"/>
+    <!-- Processed detection image: shows bounding box + depth from maze_control_node -->
+    <plugin filename="ImageDisplay" name="Detection View">
+      <gz-gui>
+        <title>Detection View</title>
+        <property type="bool" key="showTitleBar">true</property>
+      </gz-gui>
+      <topic>/vision/debug_image</topic>
+    </plugin>
+  </gui>
+
+  </world>
+</sdf>

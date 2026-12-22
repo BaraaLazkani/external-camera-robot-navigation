@@ -1,0 +1,42 @@
+# Ackermann Robot Physical Parameters
+robot:
+  wheelbase: 0.3          # L (meters) - distance between front and rear axles
+  track_width: 0.25       # W (meters) - distance between left and right wheels
+  wheel_radius: 0.05      # meters
+  wheel_width: 0.04       # meters
+
+  # Chassis dimensions
+  chassis_length: 0.4     # meters
+  chassis_width: 0.25     # meters
+  chassis_height: 0.1     # meters
+  chassis_mass: 2.0       # kg
+
+  # Wheel mass
+  wheel_mass: 0.2         # kg each
+
+# Action space limits
+action:
+  max_linear_velocity: 0.5    # m/s
+  min_linear_velocity: -0.5   # m/s
+  max_steering_angle: 0.52    # rad (~30 degrees)
+  min_steering_angle: -0.52   # rad
+
+# Sensor parameters
+sensors:
+  lidar:
+    update_rate: 10       # Hz
+    samples: 360
+    min_range: 0.15       # meters
+    max_range: 12.0       # meters
+    noise_stddev: 0.01
+
+  imu:
+    update_rate: 100      # Hz
+    accel_noise_stddev: 0.02
+    gyro_noise_stddev: 0.002
+
+  camera:
+    update_rate: 30       # Hz
+    width: 640
+    height: 480
+    horizontal_fov: 1.047  # radians (~60 degrees)

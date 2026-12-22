@@ -1,0 +1,36 @@
+# ROS 2 build artifacts (regenerate with `colcon build`)
+build/
+install/
+log/
+
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.eggs/
+*.egg-info/
+
+# Local tool config / secrets / archives
+.claude/
+.firecrawl/
+CLAUDE.md
+hi.txt
+ros2_ws.zip
+
+# docs: only the final report PDF and the demo videos are published
+docs/*
+!docs/videos/
+docs/videos/*.zip
+!docs/full_report/
+docs/full_report/*
+!docs/full_report/Final_Report.pdf
+
+# Misc
+*.swp
+*.swo
+.DS_Store
+
+# README assets and development notes
+!docs/assets/
+!docs/DEVELOPMENT.md

@@ -1,0 +1,50 @@
+# config.yaml — Robot Detection Training Configuration
+
+model:
+  input_width:  640     # full camera resolution — robot is 30px wide (clear signal)
+  input_height: 480
+  # Channel progression: stem, then 3 stride-2 DWSep → 80×60 feature map
+  channels:     [8, 16, 32, 48]
+  se_reduction:  4      # SE bottleneck: 48→12→48
+  dropout:       0.25
+  heatmap_sigma: 3.0   # Gaussian σ in output pixels (80×60 feature map)
+
+dataset:
+  data_dir:     ~/ros2_ws/data/robot_detection
+  cameras:      [cam1, cam2, cam3]
+  val_fraction: 0.2
+  seed:         42
+
+training:
+  epochs:      100
+  batch_size:  32
+  num_workers: 4
+
+  optimizer:
+    type:         AdamW
+    lr:           1.0e-3
+    weight_decay: 1.0e-4
+
+  scheduler:
+    type:    CosineAnnealingLR
+    T_max:   100
+    eta_min: 1.0e-6
+
+  gradient_clip: 1.0
+
+  # Loss weights — centroid accuracy is what matters for triangulation
+  loss_weights:
+    heatmap:  10.0    # MSE vs Gaussian GT  ← spatial distribution
+    centroid:  5.0    # SmoothL1 on soft-argmax output  ← direct centroid
+    size:      1.0    # w, h
+
+  augmentation:
+    horizontal_flip: true
+    color_jitter:    true
+    gaussian_noise:  true
+
+output:
+  models_dir:     ~/ros2_ws/models
+  model_name:     robot_detector
+  checkpoint_dir: ~/ros2_ws/training/robot_detection/checkpoints
+  log_dir:        ~/ros2_ws/training/robot_detection/logs

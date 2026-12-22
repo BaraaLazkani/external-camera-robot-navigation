@@ -1,0 +1,43 @@
+20:04:44  Device: cuda
+20:04:44  Loading dataset split...
+20:04:44    Train: 2830   Val: 314     Input: 160×120
+20:04:44    Parameters: 110,291   Backbone: [16, 32, 64, 64]
+20:04:44  
+Training  epochs=300  patience=30
+20:04:49    Epoch    1  val_RMSE=146.13 cm  best=146.13 cm  patience=0/30
+20:06:01    Epoch   25  val_RMSE=168.41 cm  best=25.49 cm  patience=1/30
+20:07:19    Epoch   50  val_RMSE=150.25 cm  best=19.87 cm  patience=7/30
+20:08:38    Epoch   75  val_RMSE=15.51 cm  best=15.51 cm  patience=0/30
+20:09:57    Epoch  100  val_RMSE=45.34 cm  best=13.15 cm  patience=2/30
+20:11:15    Epoch  125  val_RMSE=71.79 cm  best=11.59 cm  patience=2/30
+20:12:34    Epoch  150  val_RMSE=11.55 cm  best=10.17 cm  patience=1/30
+20:13:51    Epoch  175  val_RMSE=16.78 cm  best=8.80 cm  patience=6/30
+20:15:02  
+Early stopping at epoch 199.
+20:15:02  
+Done in 618s.  Best val RMSE = 8.80 cm
+20:15:02  Checkpoint → /home/baraa-lazkani/ros2_ws/training/deep_learning/checkpoints/best.pt
+20:49:40  Device: cuda
+20:49:40  Loading dataset split...
+20:49:40    Train: 2830   Val: 314   Input: 160×120
+20:49:40    Parameters: 7,197   Channels: [8, 16, 32, 48]
+20:49:41  
+Training  epochs=300  patience=40
+20:49:41    Loss: w_3d=1.0  w_hmap=2.0  w_coord=0.5  sigma=1.5
+20:49:44    Epoch    1  val_RMSE=31.55 cm  best=31.55 cm  patience=0/40
+20:50:55    Epoch   25  val_RMSE=9.18 cm  best=7.69 cm  patience=3/40
+20:52:08    Epoch   50  val_RMSE=3.85 cm  best=3.85 cm  patience=0/40
+20:53:21    Epoch   75  val_RMSE=3.27 cm  best=3.18 cm  patience=3/40
+20:54:35    Epoch  100  val_RMSE=3.01 cm  best=3.00 cm  patience=4/40
+20:55:48    Epoch  125  val_RMSE=3.01 cm  best=2.81 cm  patience=2/40
+20:57:02    Epoch  150  val_RMSE=2.74 cm  best=2.65 cm  patience=3/40
+20:58:15    Epoch  175  val_RMSE=2.75 cm  best=2.55 cm  patience=7/40
+20:59:29    Epoch  200  val_RMSE=2.77 cm  best=2.55 cm  patience=1/40
+21:00:43    Epoch  225  val_RMSE=3.37 cm  best=2.50 cm  patience=3/40
+21:01:56    Epoch  250  val_RMSE=2.49 cm  best=2.49 cm  patience=0/40
+21:03:10    Epoch  275  val_RMSE=2.50 cm  best=2.49 cm  patience=24/40
+21:03:57  
+Early stopping at epoch 291.
+21:03:57  
+Done in 857s.  Best val RMSE = 2.49 cm
+21:03:57  Checkpoint → /home/baraa-lazkani/ros2_ws/training/deep_learning/checkpoints/best.pt

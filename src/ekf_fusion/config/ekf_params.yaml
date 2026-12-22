@@ -1,0 +1,24 @@
+ekf_node:
+  ros__parameters:
+    # Process noise diagonal [x, y, θ, vx, vy, ω]
+    # Units: m², m², rad², (m/s)², (m/s)², (rad/s)²
+    Q_diag: [0.001, 0.001, 0.0001, 0.01, 0.01, 0.001]
+
+    # Measurement noise diagonal [x, y] from DeepCNN vision (σ = 2.05 cm → σ² ≈ 4.2e-4 m²)
+    R_diag: [0.00042, 0.00042]
+
+    # Mahalanobis chi-square gate for 2-DOF vision measurement (χ²(2, 0.95) = 5.991)
+    gating_chi2: 5.991
+
+    # ── Adaptive measurement noise R (innovation-based IAE) ──────────────────
+    # Mohamed–Schwarz covariance matching: R̂ = C_ν − H·P⁻·Hᵀ
+    # Only gate-accepted innovations enter the window; R is clamped and smoothed.
+    adaptive_R: true
+    adaptive_window: 30           # sliding window size (accepted innovations)
+    adaptive_min_samples: 10      # start adapting after this many accepted frames
+    adaptive_forgetting: 0.95     # exponential smoothing α — higher = slower/smoother
+    # Floor raised to σ≈3.2 cm (close to the 3.55 cm benchmark RMSE) to avoid
+    # the positive feedback loop: a low floor lets R slam down, which tightens
+    # the Mahalanobis gate, so only tiny innovations pass and R shrinks further.
+    adaptive_R_floor: 0.001       # min variance per axis ≈ (3.2 cm)²
+    adaptive_R_ceiling: 0.05      # max variance per axis ≈ (22 cm)²

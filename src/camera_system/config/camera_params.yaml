@@ -1,0 +1,42 @@
+# Camera parameters matching the SDF definitions in empty_room.sdf
+# Room: 8x8m floor, 3m walls
+# All cameras: 640x480, 90deg FOV (1.5708 rad), no distortion (simulation)
+#
+# Positions and orientations are in the Gazebo world frame.
+# RPY = [roll, pitch, yaw] in radians (Gazebo SDF convention).
+# Positive pitch tilts camera nose down (+X optical axis tilts toward -Z).
+#
+# K intrinsics (same for all cameras, same sensor spec):
+#   fx = fy = (width/2) / tan(fov/2) = 320 / tan(45deg) = 320.0
+#   cx = 320.0, cy = 240.0
+
+cameras:
+  cam1:
+    frame_id: cam1_link
+    image_topic: /cam1/image_raw
+    info_topic:  /cam1/camera_info
+    position: [-3.5,  0.0,  2.5]   # world (x, y, z) in metres
+    rpy:      [0.0,   0.6202, 0.0]  # roll, pitch, yaw in radians
+    width:  640
+    height: 480
+    fov_h:  1.5708                  # horizontal FOV in radians (90 deg)
+
+  cam2:
+    frame_id: cam2_link
+    image_topic: /cam2/image_raw
+    info_topic:  /cam2/camera_info
+    position: [1.75, -3.0,  2.5]
+    rpy:      [0.0,   0.6248, 2.1000]
+    width:  640
+    height: 480
+    fov_h:  1.5708
+
+  cam3:
+    frame_id: cam3_link
+    image_topic: /cam3/image_raw
+    info_topic:  /cam3/camera_info
+    position: [1.75,  3.0,  2.5]
+    rpy:      [0.0,   0.6248, -2.1000]
+    width:  640
+    height: 480
+    fov_h:  1.5708
